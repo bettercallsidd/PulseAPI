@@ -1,0 +1,44 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-logo" routerLink="/">
+      <div class="pulse-ring"></div>
+      <span class="logo-text">PulseAPI <span class="accent">Monitor</span></span>
+    </div>
+
+    <div class="nav-links" [class.active]="isMenuOpen">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">Dashboard</a>
+      <a routerLink="/api-management" routerLinkActive="active" class="nav-item">APIs</a>
+      <a routerLink="/api-testing" routerLinkActive="active" class="nav-item">Testing</a>
+      <a routerLink="/analytics" routerLinkActive="active" class="nav-item">Analytics</a>
+      
+      <div class="auth-section">
+        <button *ngIf="!userName" routerLink="/login" class="btn-login glow-on-hover">Sign In</button>
+        
+        <div *ngIf="userName" class="profile-dropdown">
+          <button (click)="toggleProfile()" class="btn-profile">
+            <div class="avatar-circle">{{ userName[0].toUpperCase() }}</div>
+            <span class="user-name">{{ userName }}</span>
+            <i class="chevron-icon"></i>
+          </button>
+          
+          <div class="dropdown-menu premium-card" [class.show]="isProfileOpen">
+            <div class="dropdown-header">
+              <p class="role">Administrator</p>
+            </div>
+            <hr class="divider">
+            <button (click)="logout()" class="dropdown-item logout">
+              <i class="logout-icon"></i>
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="mobile-toggle" (click)="isMenuOpen = !isMenuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>

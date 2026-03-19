@@ -1,0 +1,106 @@
+<div class="container animate-fade">
+  <header>
+    <h1>API Management</h1>
+    <p class="subtitle">Register and manage the endpoints you want to monitor</p>
+  </header>
+
+  <div class="management-layout">
+    <!-- Reactive Form Section -->
+    <div class="premium-card form-section">
+      <h3>Register New Endpoint</h3>
+      <form [formGroup]="apiForm" (ngSubmit)="onSubmit()" class="reactive-form">
+        <div class="form-group">
+          <label for="name">API Name</label>
+          <input 
+            id="name" 
+            type="text" 
+            formControlName="name" 
+            placeholder="e.g. User Profile Service"
+            [class.invalid]="apiForm.get('name')?.invalid && apiForm.get('name')?.touched"
+          >
+          <small class="error-text" *ngIf="apiForm.get('name')?.invalid && apiForm.get('name')?.touched">
+            Name is required (min 3 chars).
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="url">Target URL</label>
+          <input 
+            id="url" 
+            type="text" 
+            formControlName="url" 
+            placeholder="https://api.example.com/v1"
+            [class.invalid]="apiForm.get('url')?.invalid && apiForm.get('url')?.touched"
+          >
+          <small class="error-text" *ngIf="apiForm.get('url')?.invalid && apiForm.get('url')?.touched">
+            Please enter a valid URL (starting with http/https).
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="method">HTTP Method</label>
+          <select id="method" formControlName="method">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary w-full" [disabled]="apiForm.invalid || submitting">
+          {{ submitting ? 'Adding...' : 'Add Endpoint' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="premium-card table-section">
+      <div class="table-header">
+        <h3>Monitored Endpoints</h3>
+        <span class="count-badge">{{apis.length}} Connected</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="api-table">
+          <thead>
+            <tr>
+              <th>API Name</th>
+              <th>Method</th>
+              <th>Last Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let api of apis" class="animate-fade">
+              <td>
+                <div class="api-identity">
+                  <span class="name">{{api.name}}</span>
+                  <span class="url">{{api.url}}</span>
+                </div>
+              </td>
+              <td>
+                <span class="method-tag" [attr.data-method]="api.method">{{api.method}}</span>
+              </td>
+              <td>
+                <span class="status-pill" [class.success]="api.lastStatus >= 200 && api.lastStatus < 300" [class.error]="api.lastStatus >= 400 || api.lastStatus === 'Error'">
+                  {{api.lastStatus}}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action test" (click)="testApi(api.id)" [disabled]="api.loading">
+                    {{api.loading ? '...' : 'Quick Test'}}
+                  </button>
+                  <button class="btn-action delete" (click)="deleteApi(api.id)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="apis.length === 0 && !loading">
+              <td colspan="4" class="empty-row">No APIs registered yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

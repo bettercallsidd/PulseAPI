@@ -1,0 +1,101 @@
+<div class="container animate-fade">
+  <header>
+    <h1>Historical Analytics</h1>
+    <p class="subtitle">Deep dive into performance trends and availability logs</p>
+  </header>
+
+  <div class="analytics-layout">
+    <div class="api-tabs">
+      <button 
+        *ngFor="let api of apis" 
+        (click)="selectApi(api.id)"
+        [class.active]="selectedApiId === api.id"
+      >
+        {{api.name}}
+      </button>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row" *ngIf="history.length > 0">
+      <div class="premium-card chart-card flex-2">
+        <h3>Response Time Trend</h3>
+        <div class="chart-wrapper">
+          <canvas #historyLineChart></canvas>
+        </div>
+      </div>
+      <div class="premium-card chart-card flex-1">
+        <h3>Success Rate</h3>
+        <div class="chart-wrapper">
+          <canvas #historyPieChart></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="premium-card history-panel">
+      <div class="panel-header">
+        <h3>Test History Log</h3>
+        <span class="count-badge" *ngIf="history.length > 0">{{history.length}} Total Logs</span>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Status Code</th>
+              <th>Response Time</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of history">
+              <tr 
+                class="animate-fade clickable-row" 
+                (click)="toggleResult(item.id)"
+                [class.expanded]="expandedResultId === item.id"
+              >
+                <td class="time-col">
+                  <div class="expand-indicator"></div>
+                  {{item.testTime | date:'MMM d, HH:mm:ss':'IST'}}
+                </td>
+                <td>
+                  <span class="status-pill" [class.success]="item.statusCode < 400" [class.error]="item.statusCode >= 400">
+                    {{item.statusCode}}
+                  </span>
+                </td>
+                <td class="latency-col" [class.latency-warn]="item.responseTime > 500">
+                  {{item.responseTime}} ms
+                </td>
+                <td>
+                  <span class="result-badge" [class.success]="item.statusCode < 400" [class.error]="item.statusCode >= 400">
+                    {{item.statusCode < 400 ? 'PASSED' : 'FAILED'}}
+                  </span>
+                </td>
+              </tr>
+              <!-- Expanded Body Row -->
+              <tr class="expanded-row" *ngIf="expandedResultId === item.id">
+                <td colspan="4">
+                  <div class="response-viewer animate-slide-down">
+                    <label>Raw Server Response</label>
+                    <div class="pre-container">
+                      <pre><code>{{item.responseBody}}</code></pre>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="history.length === 0 && !loading">
+              <td colspan="4" class="no-data">No history available for this endpoint</td>
+            </tr>
+            <tr *ngIf="loading">
+              <td colspan="4" class="loading-row">
+                <div class="spinner small"></div>
+                Updating analysis...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

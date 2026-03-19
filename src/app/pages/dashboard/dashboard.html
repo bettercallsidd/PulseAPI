@@ -1,0 +1,58 @@
+<div class="container animate-fade">
+  <header>
+    <h1>System Overview</h1>
+    <p class="subtitle">Real-time monitoring status of your API infrastructure</p>
+  </header>
+
+  <!-- Metric Cards -->
+  <div class="metrics-grid" *ngIf="metrics">
+    <div class="premium-card metric-card">
+      <div class="metric-label">Monitored APIs</div>
+      <div class="metric-value">{{metrics.totalApisMonitored}}</div>
+      <div class="metric-status success">Active</div>
+    </div>
+    
+    <div class="premium-card metric-card">
+      <div class="metric-label">Total Tests</div>
+      <div class="metric-value">{{metrics.totalTestsExecuted}}</div>
+      <div class="metric-status">All Time</div>
+    </div>
+
+    <div class="premium-card metric-card">
+      <div class="metric-label">Avg. Latency</div>
+      <div class="metric-value">{{metrics.averageResponseTimeMs | number:'1.0-0'}} ms</div>
+      <div class="metric-status" [class.error]="metrics.averageResponseTimeMs > 500">
+        {{metrics.averageResponseTimeMs > 500 ? 'Poor' : 'Healthy'}}
+      </div>
+    </div>
+
+    <div class="premium-card metric-card">
+      <div class="metric-label">Failed Systems</div>
+      <div class="metric-value error">{{metrics.numberOfFailedApis}}</div>
+      <div class="metric-status error" *ngIf="metrics.numberOfFailedApis > 0">Attention Needed</div>
+      <div class="metric-status success" *ngIf="metrics.numberOfFailedApis === 0">System Nominal</div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-grid" *ngIf="metrics">
+    <div class="premium-card chart-container large">
+      <h3>Response Time Trend</h3>
+      <div class="chart-wrapper">
+        <canvas #responseChart></canvas>
+      </div>
+    </div>
+
+    <div class="premium-card chart-container">
+      <h3>Success vs Failure</h3>
+      <div class="chart-wrapper">
+        <canvas #statusChart></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading real-time metrics...</p>
+  </div>
+</div>

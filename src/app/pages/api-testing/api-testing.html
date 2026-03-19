@@ -1,0 +1,71 @@
+<div class="container animate-fade">
+  <header>
+    <h1>Test Console</h1>
+    <p class="subtitle">Run on-demand diagnostics and verify system responses</p>
+  </header>
+
+  <div class="testing-grid">
+    <!-- Sidebar: API Selector -->
+    <div class="premium-card api-selector">
+      <h3>Select API</h3>
+      <div class="api-options">
+        <div 
+          class="api-option" 
+          *ngFor="let api of apis" 
+          (click)="selectApi(api)"
+          [class.active]="selectedApi?.id === api.id"
+        >
+          <span class="method-tag" [attr.data-method]="api.method">{{api.method}}</span>
+          <span class="api-name">{{api.name}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main: Test Panel -->
+    <div class="test-panel">
+      <div class="premium-card empty-state" *ngIf="!selectedApi">
+        <p>Please select an API from the list to begin testing.</p>
+      </div>
+
+      <div class="premium-card" *ngIf="selectedApi">
+        <div class="test-header">
+          <div class="endpoint-info">
+            <h2>{{selectedApi.name}}</h2>
+            <code>{{selectedApi.url}}</code>
+          </div>
+          <button class="btn-primary" (click)="runTest()" [disabled]="testing">
+            {{testing ? 'Testing...' : 'Test API'}}
+          </button>
+        </div>
+
+        <div class="result-area animate-fade" *ngIf="testResult">
+          <div class="result-stats">
+            <div class="stat-item">
+              <label>Status Code</label>
+              <div class="stat-value" [class.success]="testResult.statusCode < 400" [class.error]="testResult.statusCode >= 400">
+                {{testResult.statusCode}}
+              </div>
+            </div>
+            <div class="stat-item">
+              <label>Response Time</label>
+              <div class="stat-value" [ngClass]="getLatencyClass(testResult.responseTime)">
+                {{testResult.responseTime}} ms
+              </div>
+            </div>
+            <div class="stat-item">
+              <label>Test Time</label>
+              <div class="stat-value secondary">{{testResult.testTime | date:'HH:mm:ss':'IST'}}</div>
+            </div>
+          </div>
+
+          <div class="body-view">
+            <label>Response Body</label>
+            <div class="pre-container">
+              <pre><code>{{testResult.responseBody}}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
